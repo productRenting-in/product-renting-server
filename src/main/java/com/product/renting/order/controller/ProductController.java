@@ -11,14 +11,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @Validated
 @Tag(name = "Product Management", description = "APIs for managing Product")
@@ -30,8 +29,16 @@ public interface ProductController extends BaseController {
             @ApiResponse(responseCode = "200", description = "Products found",
                     content = @Content(schema = @Schema(implementation = ProductResponse.class)))
     })
-    @GetMapping
+    @GetMapping("/all")
     ResponseEntity<List<ProductResponse>> getAll();
+
+    @Operation(summary = "Get all Products By Category")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Products found by category",
+                    content = @Content(schema = @Schema(implementation = ProductResponse.class)))
+    })
+    @GetMapping
+    ResponseEntity<List<ProductResponse>> getProductsByCategory(@RequestParam(value = "categoryId") @NotNull UUID categoryId);
 
     @Operation(summary = "Create a new product")
     @ApiResponses(value = {
@@ -39,5 +46,7 @@ public interface ProductController extends BaseController {
                     content = @Content(schema = @Schema(implementation = ProductResponse.class)))
     })
     @PostMapping
-    ResponseEntity<ProductResponse> addProduct(@RequestBody @Valid ProductRequest productRequest);
+    ResponseEntity<ProductResponse> addProduct(
+            @RequestBody @Valid ProductRequest productRequest
+    );
 }

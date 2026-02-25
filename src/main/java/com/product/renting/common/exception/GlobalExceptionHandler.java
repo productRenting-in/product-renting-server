@@ -109,6 +109,28 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handle DuplicateResourceException
+     */
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateResourceException(
+            DuplicateResourceException ex,
+            WebRequest request) {
+
+        setupMDC();
+        log.error("DUPLICATE_RESOURCE : {}", ex.getMessage(), ex);
+
+        ApiErrorResponse errorResponse = ErrorResponseBuilder.createErrorResponse(
+                HttpStatus.CONFLICT, // 409 is best for duplicate/uniqueness violations
+                ex.getMessage() != null
+                        ? ex.getMessage()
+                        : "Resource already exists",
+                request
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    /**
      * Handle method argument validation errors.
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -130,5 +152,27 @@ public class GlobalExceptionHandler {
                 ErrorMessageConstants.VALIDATION_ERROR_MESSAGE, details, request);
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Handle ValidationException (business validation)
+     */
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationException(
+            ValidationException ex,
+            WebRequest request) {
+
+        setupMDC();
+        log.error("VALIDATION_EXCEPTION : {}", ex.getMessage(), ex);
+
+        ApiErrorResponse errorResponse = ErrorResponseBuilder.createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage() != null
+                        ? ex.getMessage()
+                        : ErrorMessageConstants.VALIDATION_ERROR_MESSAGE,
+                request
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 }
